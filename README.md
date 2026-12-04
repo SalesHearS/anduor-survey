@@ -27,7 +27,7 @@ Hướng dẫn ngắn cho nhân viên khảo sát: [HUONG_DAN.txt](HUONG_DAN.txt
 
 ## Việc chủ tài khoản phải làm
 
-Ba phần đều làm tay: triển khai Apps Script, bật GitHub Pages, trỏ DNS. Máy không làm hộ được vì cần đăng nhập Gmail của ANDUOR và quyền quản trị tên miền.
+Ba phần vẫn cần tay: triển khai Apps Script (đăng nhập Gmail của ANDUOR), khai tên miền riêng trên GitHub Pages, và trỏ DNS tại nhà đăng ký. Workflow tự bật nguồn GitHub Actions cho Pages nếu kho chưa bật.
 
 ### 1. Triển khai Apps Script
 
@@ -62,17 +62,18 @@ Khi sửa `Code.gs` sau này: **Deploy** → **Manage deployments** → bút ch�
 
 Mỗi phiếu đã nhận được ghi nhớ trong 6 giờ theo `submissionId`. Bấm gửi lại trong khoảng đó không tạo thêm một email trùng.
 
-### 2. Bật GitHub Pages
+### 2. GitHub Pages và tên miền
 
 Kho: `SalesHearS/anduor-survey`.
 
-1. Hợp nhất pull request vào nhánh `main`. Workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) chỉ chạy trên `main`.
-2. Trên GitHub: **Settings** → **Pages** → **Build and deployment** → Source: **GitHub Actions**.
-3. Mở tab **Actions**. Nếu workflow "Deploy GitHub Pages" chưa chạy, bấm **Run workflow**.
-4. Khi xong, trang dự án có tại `https://saleshears.github.io/anduor-survey/` (chữ thường). Đây chỉ là địa chỉ tạm trước khi trỏ tên miền.
-5. Vẫn ở **Settings** → **Pages**, ô **Custom domain** nhập `anduor.cloud` → **Save**.
-6. Đánh dấu **Enforce HTTPS** khi GitHub báo chứng chỉ đã được cấp. Nếu bật quá sớm và trang lỗi, tắt Enforce HTTPS, đợi DNS đúng, rồi bật lại.
-7. Sau mỗi lần deploy, nhìn lại ô Custom domain. Nếu bị trống, nhập lại `anduor.cloud`. Tệp `CNAME` trong artifact cũng ghi `anduor.cloud` để giữ tên miền.
+Workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) chạy khi có commit trên `main`. Bước Setup Pages dùng `enablement: true`, nên lần chạy thành công sẽ tự tạo site Pages và đặt nguồn là **GitHub Actions** nếu trước đó Settings → Pages còn trống. Lần deploy đầu (sau khi hợp nhất phiếu khảo sát) lỗi `Get Pages site failed` vì Pages chưa được bật và workflow lúc đó chưa tự bật.
+
+1. Hợp nhất bản sửa workflow. Vào tab **Actions**, mở "Deploy GitHub Pages", đợi trạng thái xanh.
+2. Nếu vẫn lỗi `Get Pages site failed`: vào **Settings** → **Pages** → **Build and deployment** → Source: **GitHub Actions**, rồi bấm **Re-run** workflow.
+3. Khi xong, trang dự án có tại `https://saleshears.github.io/anduor-survey/` (chữ thường). Đây là địa chỉ tạm trước khi trỏ tên miền.
+4. **Settings** → **Pages**, ô **Custom domain** nhập `anduor.cloud` → **Save**.
+5. Đánh dấu **Enforce HTTPS** khi GitHub báo chứng chỉ đã được cấp. Nếu bật quá sớm và trang lỗi, tắt Enforce HTTPS, đợi DNS đúng, rồi bật lại.
+6. Sau mỗi lần deploy, nhìn lại ô Custom domain. Nếu bị trống, nhập lại `anduor.cloud`. Tệp `CNAME` trong artifact cũng ghi `anduor.cloud` để giữ tên miền.
 
 Nên xác minh tên miền trong phần Pages (Verify) nếu GitHub hiện hướng dẫn. Giá trị bản ghi TXT do GitHub cấp riêng cho tài khoản — lấy đúng chuỗi trên màn hình đó, không tự đặt.
 
