@@ -1,0 +1,5 @@
+node_modules/
+_site/
+test/tmp/
+.DS_Store
+*.log

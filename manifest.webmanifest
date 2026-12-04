@@ -1,0 +1,31 @@
+{
+  "name": "ANDUOR – Khảo sát hiện trường",
+  "short_name": "ANDUOR",
+  "description": "Phiếu khảo sát hiện trường điện mặt trời / Solar site inspection",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#102b4e",
+  "theme_color": "#102b4e",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
