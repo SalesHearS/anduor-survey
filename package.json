@@ -1,0 +1,13 @@
+{
+  "name": "anduor-survey",
+  "private": true,
+  "description": "ANDUOR bilingual solar site inspection PWA",
+  "scripts": {
+    "test": "node test/e2e.mjs",
+    "icons": "python3 tools/make_icons.py",
+    "start": "python3 -m http.server 8080"
+  },
+  "devDependencies": {
+    "puppeteer-core": "24.31.0"
+  }
+}

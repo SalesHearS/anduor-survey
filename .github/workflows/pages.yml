@@ -1,0 +1,49 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stage static site
+        run: |
+          set -euo pipefail
+          mkdir -p _site/icons
+          cp index.html style.css app.js config.js sw.js manifest.webmanifest robots.txt CNAME .nojekyll _site/
+          cp icons/icon-192.png icons/icon-512.png icons/icon-maskable-512.png _site/icons/
+          test -s _site/index.html
+          test -s _site/sw.js
+          grep -qx 'anduor.cloud' _site/CNAME
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+          include-hidden-files: "true"
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
