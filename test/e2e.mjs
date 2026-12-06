@@ -322,12 +322,39 @@ async function run() {
     assert(checks > 80, 'checklist looks incomplete: ' + checks);
     const english = await page.$eval('#checklist', (el) => el.textContent);
     assert(english.includes('Verify site address and location'), 'missing English checklist text');
+    const audit = await page.evaluate(() => {
+      const selects = Array.from(document.querySelectorAll('select[data-field]'));
+      const bad = selects.filter((select) => select.options[select.options.length - 1].textContent.trim() !== 'Khác / Other').map((select) => select.dataset.field);
+      const photo = document.getElementById('photoCategory');
+      return {
+        count: selects.length,
+        bad: bad,
+        photoLast: photo.options[photo.options.length - 1].textContent.trim(),
+        system: document.querySelector('[data-field="System type"]').innerText,
+        mount: document.querySelector('[data-field="Mounting type"]').innerText,
+        battery: document.getElementById('batteryNote').textContent
+      };
+    });
+    assert(audit.count === 23, 'expected 23 data selects, got ' + audit.count);
+    assert(audit.bad.length === 0, 'selects missing Khác / Other: ' + audit.bad.join(', '));
+    assert(audit.photoLast === 'Khác / Other', 'photo category last option: ' + audit.photoLast);
+    assert(audit.system.indexOf('Lắp mặt đất') === -1, 'ground mount must leave System type');
+    assert(audit.mount.indexOf('Lắp mặt đất / Ground-mounted') !== -1, 'mounting type missing ground mount');
+    assert(audit.battery.indexOf('ANDUOR không nhập pin; pin do khách hoặc bên thứ ba cấp') !== -1, 'battery sentence');
+    await page.click('#tabSales');
+    const salesCount = await page.$$eval('[data-check]', (els) => els.length);
+    assert(salesCount === 46, 'sales checklist count ' + salesCount);
+    const salesText = await page.$eval('#checklist', (el) => el.textContent);
+    assert(salesText.includes('Bắt buộc') && salesText.includes('Nên có'), 'sales items are not marked');
+    await page.click('#tabCto');
+    const ctoCount = await page.$$eval('[data-check]', (els) => els.length);
+    assert(ctoCount === 100, 'CTO checklist count ' + ctoCount);
     await page.click('#checklist input');
     const progressValue = await page.$eval('#progressBar', (el) => getComputedStyle(el).getPropertyValue('--p').trim());
     assert(progressValue && progressValue !== '0', 'progress bar did not move: ' + progressValue);
     await page.type('[data-field="Customer name"]', 'Công ty Ánh Dương');
     await page.type('[data-field="Inspector name"]', 'Lan');
-    await page.select('[data-field="Project type"]', 'Hộ gia đình · Residential');
+    await page.select('[data-field="Project type"]', 'Hộ gia đình / Residential');
     await page.click('#btnSave');
     await page.waitForFunction(() => (document.getElementById('savedList').textContent || '').includes('Ánh Dương'));
     await page.reload({ waitUntil: 'domcontentloaded' });
@@ -380,6 +407,10 @@ async function run() {
     assert(ink, 'signature stroke was not recorded');
     await page.screenshot({ path: path.join(shots, 'mobile-filled.png') });
 
+    await page.select('[data-field="Roof type"]', '__other__');
+    await page.click('#btnSubmit');
+    await page.waitForFunction(() => /nhập nội dung|choose Other/i.test(document.getElementById('submitStatus').textContent || ''));
+    await page.type('.field.is-other .other-input', 'Mái tôn cũ');
     await page.evaluate((code) => { document.getElementById('accessCode').value = code; }, WRONG_CODE);
     await page.click('#btnSubmit');
     await page.waitForFunction(() => /Sai mã|Wrong team code/.test(document.getElementById('submitStatus').textContent || ''));
@@ -401,7 +432,12 @@ async function run() {
     const delivered = inbox[0];
     assert(delivered.accessCode === TEST_CODE, 'access code was not sent at the top level');
     assert(!delivered.record.accessCode, 'access code leaked into the record');
+    assert(delivered.record.version === 'cto', 'version was not recorded');
+    assert(String(delivered.record.versionLabel).includes('Kỹ thuật (bản CTO)'), 'version label missing');
     assert(delivered.record.fields['Customer name'] === 'Công ty Ánh Dương', 'customer name mismatch');
+    assert(delivered.record.fields['Project type'] === 'Hộ gia đình / Residential', 'project type mismatch');
+    assert(delivered.record.fields['Roof type'] === 'Mái tôn cũ', 'Other value was not submitted');
+    assert(!JSON.stringify(delivered.record.fields).includes('__other__'), 'sentinel leaked into fields');
     assert(delivered.record.fields['Inspector name'] === 'Lan', 'inspector mismatch');
     assert(delivered.record.checks['0-0'] === true, 'checkbox was not submitted');
     assert(delivered.record.checkedItems.some((item) => item.itemEn === 'Verify site address and location'), 'checked item labels missing');

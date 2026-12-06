@@ -28,7 +28,7 @@ var MAX_BODY_CHARS = 8 * 1024 * 1024;
 var MAX_PHOTOS = 12;
 var MAX_IMAGE_BYTES = 1200 * 1024;
 var MAX_TOTAL_BYTES = 12 * 1024 * 1024;
-var MAX_FIELDS = 40;
+var MAX_FIELDS = 80;
 var MAX_FIELD_KEY = 80;
 var MAX_FIELD_VALUE = 4000;
 var MAX_CHECKS = 400;
@@ -54,23 +54,39 @@ var FIELD_LABELS = {
   'Contact number': ['Số điện thoại', 'Contact number'],
   'Visit date': ['Ngày khảo sát', 'Visit date'],
   'Inspector name': ['Người khảo sát', 'Inspector name'],
+  'Building type': ['Loại công trình', 'Building type'],
+  'Number of floors': ['Số tầng', 'Number of floors'],
+  'Purpose': ['Mục đích lắp đặt', 'Purpose'],
   'Project type': ['Loại dự án', 'Project type'],
   'System type': ['Loại hệ thống', 'System type'],
+  'Mounting type': ['Hình thức lắp', 'Mounting type'],
+  'Battery wish': ['Nhu cầu pin lưu trữ', 'Battery wish'],
+  'Existing system': ['Hệ thống điện mặt trời hiện hữu', 'Existing system'],
   'Site address': ['Địa chỉ công trình', 'Site address'],
   'GPS / location': ['Tọa độ GPS / vị trí tham chiếu', 'GPS / location reference'],
   'Roof area': ['Chiều dài × rộng mái', 'Roof length × width'],
   'Roof type': ['Loại mái', 'Roof type'],
   'Roof condition': ['Tình trạng mái', 'Roof condition'],
+  'Roof access': ['Lối tiếp cận mái', 'Roof access'],
   'Supply phase': ['Nguồn điện', 'Supply phase'],
   'Sanctioned load': ['Công suất đăng ký', 'Sanctioned load'],
   'Monthly consumption': ['Điện tiêu thụ hằng tháng', 'Monthly consumption'],
+  'Tariff type': ['Biểu giá điện EVN', 'Tariff type'],
+  'Meter type': ['Loại công tơ EVN', 'Meter type'],
+  'Main breaker type': ['Loại aptomat tổng', 'Main breaker type'],
+  'Main breaker rating': ['Dòng định mức aptomat tổng', 'Main breaker rating'],
   'Solar capacity': ['Công suất điện mặt trời đề xuất', 'Proposed solar capacity'],
   'Panel rating / quantity': ['Công suất / số lượng tấm pin', 'Panel rating / quantity'],
   'Inverter': ['Hãng / công suất inverter', 'Inverter make / capacity'],
   'Panel direction': ['Hướng tấm pin', 'Panel direction'],
+  'Compass bearing': ['Góc la bàn Bắc thực', 'Compass bearing'],
   'Tilt angle': ['Góc nghiêng', 'Tilt angle'],
   'Cable distance': ['Chiều dài cáp ước tính', 'Approx. cable distance'],
+  'Cable route type': ['Tuyến đi cáp', 'Cable route type'],
   'Inverter location': ['Vị trí đặt inverter đề xuất', 'Proposed inverter location'],
+  'Monitoring connectivity': ['Wi-Fi / internet để giám sát', 'Monitoring connectivity'],
+  'Shading level': ['Mức bóng che', 'Shading level'],
+  'Earthing condition': ['Tình trạng tiếp địa', 'Earthing condition'],
   'Observations': ['Nhận xét', 'Observations'],
   'Additional work': ['Công việc bổ sung', 'Additional work'],
   'Timeline / next action': ['Tiến độ / việc tiếp theo', 'Timeline / next action'],
@@ -171,6 +187,11 @@ function buildPackage_(record, submissionId) {
   if (!record || typeof record !== 'object' || Array.isArray(record)) return fail_('invalid', MSG.invalid);
   var id = typeof record.id === 'string' ? record.id : '';
   if (!/^[A-Za-z0-9_-]{4,80}$/.test(id)) return fail_('invalid', MSG.invalid);
+  var version = record.version == null || record.version === '' ? 'cto' : record.version;
+  if (version !== 'cto' && version !== 'sales') return fail_('invalid', MSG.invalid);
+  var versionLabel = version === 'sales'
+    ? 'Khảo sát Sales (bản mới) / Sales survey, new version'
+    : 'Kỹ thuật (bản CTO) / Technical, CTO version';
 
   var fields = cleanFields_(record.fields);
   if (!fields) return fail_('invalid', MSG.invalid);
@@ -224,6 +245,8 @@ function buildPackage_(record, submissionId) {
     updated: oneLine_(typeof record.updated === 'string' ? record.updated : '', 40),
     submittedAt: Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', "yyyy-MM-dd'T'HH:mm:ssXXX"),
     submissionId: submissionId,
+    version: version,
+    versionLabel: versionLabel,
     fields: fields,
     checks: checks,
     checkedItems: checkedItems,
@@ -237,6 +260,8 @@ function buildPackage_(record, submissionId) {
   var cleaned = {
     id: id,
     updated: archive.updated,
+    version: version,
+    versionLabel: versionLabel,
     fields: fields,
     checks: checks,
     checkedItems: checkedItems,
@@ -287,7 +312,7 @@ function cleanFields_(fields) {
     var key = keys[i];
     if (!isSafeKey_(key) || key.length > MAX_FIELD_KEY) return null;
     var value = fields[key];
-    if (typeof value !== 'string' || value.length > MAX_FIELD_VALUE) return null;
+    if (typeof value !== 'string' || value.length > MAX_FIELD_VALUE || value === '__other__') return null;
     out[key] = value;
   }
   return out;
@@ -322,6 +347,7 @@ function cleanCheckedItems_(items) {
       itemEn: oneLine_(item.itemEn, 300)
     };
     if (!row.itemVi && !row.itemEn) return null;
+    if (typeof item.level === 'string' && item.level) row.level = oneLine_(item.level, 40);
     out.push(row);
   }
   return out;
@@ -344,7 +370,8 @@ function isSafeKey_(key) {
 function buildSubject_(record) {
   var name = oneLine_(record.fields['Customer name'] || 'Chưa có tên', 60);
   var date = oneLine_(record.fields['Visit date'] || '', 20);
-  var subject = '[ANDUOR] Khảo sát / Survey – ' + name;
+  var tag = record.version === 'sales' ? 'Sales' : 'CTO';
+  var subject = '[ANDUOR][' + tag + '] Khảo sát / Survey – ' + name;
   if (date) subject += ' – ' + date;
   return subject.slice(0, 180);
 }
@@ -353,6 +380,10 @@ function buildBody_(record) {
   var lines = [];
   lines.push('ANDUOR – Biên bản khảo sát hiện trường điện mặt trời');
   lines.push('ANDUOR – Solar site inspection report');
+  lines.push('');
+  lines.push('Phiếu / Form: ' + (record.versionLabel || (record.version === 'sales'
+    ? 'Khảo sát Sales (bản mới) / Sales survey, new version'
+    : 'Kỹ thuật (bản CTO) / Technical, CTO version')));
   lines.push('');
   lines.push('Mã phiếu / Record: ' + record.id);
   if (record.updated) lines.push('Cập nhật trên máy / Updated on device: ' + record.updated);
@@ -390,7 +421,7 @@ function buildBody_(record) {
         lines.push(group + (item.groupEn ? ' / ' + item.groupEn : ''));
         lastGroup = group;
       }
-      lines.push('  - ' + (item.itemVi || item.itemEn));
+      lines.push('  - ' + (item.itemVi || item.itemEn) + (item.level ? ' [' + item.level + ']' : ''));
       if (item.itemEn && item.itemVi) lines.push('    ' + item.itemEn);
     }
   }
