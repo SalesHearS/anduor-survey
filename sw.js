@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'anduor-survey-v1';
+const CACHE = 'anduor-survey-v2';
 const ASSETS = [
   './',
   './index.html',

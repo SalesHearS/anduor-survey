@@ -2,7 +2,11 @@
 *{box-sizing:border-box}
 html{color-scheme:light}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:var(--navy);color:#fff;padding:20px 16px 17px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #0002}
+header{background:var(--navy);color:#fff;padding:16px 16px 12px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #0002}
+.menus{display:flex;gap:8px;margin-top:12px}
+.menu-tab{flex:1;text-align:left;background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:12px;padding:8px 10px;font:inherit;font-weight:750;cursor:pointer;line-height:1.25}
+.menu-tab .en{color:inherit;opacity:.8}
+.menu-tab[aria-selected="true"]{background:var(--gold);color:#172438;border-color:transparent}
 .brand{display:flex;align-items:center;gap:12px}
 .sun{font-size:30px;background:#ffffff18;border-radius:14px;padding:8px}
 .brand h1{margin:0;font-size:23px;letter-spacing:1px}
@@ -16,6 +20,15 @@ main{max-width:760px;margin:auto;padding:14px 12px 190px}
 h2 .en,h3 .en{font-size:.78em}
 h3{font-size:15px;color:var(--navy);margin:0 0 12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.span-2{grid-column:1 / -1}
+.other-input{display:none}
+.field.is-other .other-input{display:block}
+.note{margin:4px 0 8px;font-size:12px;color:#8a5a00}
+.menu-section{margin:16px 0 0;color:var(--navy);font-size:16px}
+.badge{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:99px;font-size:11px;font-style:normal;font-weight:700}
+.badge .en{display:inline;margin-left:4px;font-size:10px}
+.badge.req{background:#fdecea;color:#8d1d18}
+.badge.opt{background:#e7eef6;color:#174d80}
 label.field{display:block;font-size:12px;color:var(--muted);font-weight:650;margin:9px 0}
 input,textarea,select{display:block;width:100%;border:1px solid var(--line);border-radius:9px;padding:11px;margin-top:5px;font:inherit;color:var(--ink);background:#fff}
 textarea{min-height:84px;resize:vertical}
@@ -51,7 +64,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px sol
 .row-actions .btn{padding:8px 10px}
 .saved-item{padding:9px 0;border-top:1px solid #e4eaf1}
 .saved-item .btn{padding:7px;margin:6px 6px 0 0}
-.status{margin-top:10px;padding:10px;border-radius:10px;background:#f4f7fb;font-size:13px}
+.status{margin-top:10px;padding:10px;border-radius:10px;background:#f4f7fb;font-size:13px;white-space:pre-line}
 .status:empty{display:none;padding:0;margin:0}
 .status.ok{background:#e8f6ee;color:#146c36}
 .status.bad{background:#fdecea;color:#8d1d18}
@@ -66,6 +79,8 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px sol
   details .items{display:block!important}
   details:not([open]) .items{display:block!important}
   input,textarea,select{border:0;padding:2px}
+  .field.is-other select{display:none!important}
+  .field.is-other .other-input{display:block!important}
   .photo img{height:100px}
   canvas{height:90px}
   .print-head{display:block!important}

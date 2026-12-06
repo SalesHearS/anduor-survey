@@ -6,6 +6,8 @@ Không dùng Formspree, Getform, EmailJS, Netlify Forms hay bất kỳ dịch v�
 
 Hướng dẫn ngắn cho nhân viên khảo sát: [HUONG_DAN.txt](HUONG_DAN.txt).
 
+Trang có hai phiếu, chuyển bằng thanh menu trên cùng. **Kỹ thuật (bản CTO)** giữ 100 hạng mục kỹ thuật. **Khảo sát Sales (bản mới)** có 46 hạng mục thực địa (trước khi đi, tại hiện trường, kết thúc; mục bắt buộc được đánh dấu). Hai phiếu dùng chung ô thông tin, ảnh (tối đa 12), chữ ký, PDF và cách gửi. Mỗi ô chọn kết thúc bằng Khác / Other; chọn Khác thì phải nhập chữ, và chữ đó được gửi đi thay cho chữ Other. Lắp mặt đất nằm ở Hình thức lắp, không còn trong Loại hệ thống. Phiếu gửi đi ghi rõ bản CTO hay bản Sales.
+
 ## Nguyên tắc bảo mật
 
 - Kho mã này là **công khai** (GitHub Pages gói miễn phí). Không commit mật khẩu Gmail, mã đội, dữ liệu khách, hay bất kỳ bí mật nào.

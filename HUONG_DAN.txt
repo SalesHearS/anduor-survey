@@ -10,8 +10,8 @@ CÁCH DÙNG TRÊN ĐIỆN THOẠI ANDROID / USE FROM AN ANDROID PHONE
    Open the ANDUOR icon on the home screen. After that, the form can be opened offline.
 4. Nhập mã đội một lần, rồi bấm "Lưu mã trên máy". Mã không nằm trong mã nguồn trang web.
    Enter the team code once, then tap "Save code on this phone". The code is not written in the website source.
-5. Điền phiếu khảo sát, đánh dấu hạng mục, đính kèm ảnh và ký bằng ngón tay.
-   Fill in the inspection, tick the checklist, attach photos and sign with a finger.
+5. Chọn phiếu trên cùng: "Kỹ thuật (bản CTO)" hoặc "Khảo sát Sales (bản mới)". Điền thông tin, đánh dấu hạng mục của phiếu đó, đính kèm ảnh và ký bằng ngón tay. Nếu chọn Khác / Other thì nhập nội dung cụ thể.
+   Choose the top menu: Technical (CTO version) or Sales survey (new version). Fill in the details, tick that form's checklist, attach photos and sign with a finger. If you choose Other, type the specific value.
 6. Bấm "Lưu" để giữ phiếu trên điện thoại này.
    Tap Save to keep the inspection on this phone.
 7. Bấm "Gửi về ANDUOR" khi có mạng. Phiếu được gửi thẳng tới hộp thư ANDUOR.

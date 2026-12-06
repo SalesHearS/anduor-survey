@@ -33,6 +33,80 @@
   groupsVI.forEach((group, index) => {
     if (group[1].length !== groupsEN[index][1].length) throw new Error('checklist items ' + index);
   });
+  const ctoCount = groupsVI.reduce((sum, group) => sum + group[1].length, 0);
+  if (ctoCount !== 100) throw new Error('cto checklist ' + ctoCount);
+
+  function saleItem(vi, en, required) {
+    return { vi: vi, en: en, required: required };
+  }
+  const salesGroups = [
+    {
+      vi: '1. TRƯỚC KHI ĐI',
+      en: '1. BEFORE THE VISIT',
+      items: [
+        saleItem('Xác nhận lịch, địa chỉ, người liên hệ và số điện thoại', 'Confirm the appointment, address, contact person and phone number', true),
+        saleItem('Nhờ khách chuẩn bị hóa đơn điện 12 tháng và đồng ý cung cấp số liệu', 'Ask the customer to prepare 12 months of electricity bills and agree to share the figures', true),
+        saleItem('Xác nhận được vào mái và có người nhà / người có thẩm quyền có mặt', 'Confirm roof access and that a household member or an authorized person will be present', true),
+        saleItem('Điện thoại đã cài anduor.cloud, đã lưu mã đội, còn pin hoặc sạc dự phòng', 'The phone has anduor.cloud installed, the team code saved, and battery or a power bank', true),
+        saleItem('Mang thước dây hoặc thước laser, la bàn (Bắc thực), dụng cụ hoặc app đo độ dốc', 'Bring a tape or laser measure, a compass (true north), and a slope tool or app', true),
+        saleItem('Mang PPE: giày chống trượt, mũ, găng, kính; dây an toàn nếu lên mái cao', 'Bring PPE: non-slip shoes, helmet, gloves, glasses; a harness if the roof is high', true),
+        saleItem('Kiểm tra thời tiết; không lên mái khi mưa, giông hoặc mái ướt', 'Check the weather; do not go on the roof in rain, storms, or on a wet roof', true),
+        saleItem('Mang ampe kìm hoặc máy đo điện nếu có', 'Bring a clamp meter or electrical tester if available', false),
+        saleItem('Nhắc khách giấy tờ sở hữu hoặc ủy quyền nếu người đón không phải chủ nhà', 'Remind the customer about ownership or authorization papers if the person on site is not the owner', false)
+      ]
+    },
+    {
+      vi: '2. TẠI HIỆN TRƯỜNG',
+      en: '2. ON SITE',
+      items: [
+        saleItem('Đánh giá lối lên mái an toàn trước khi lên; mặc PPE', 'Judge safe roof access before climbing; wear PPE', true),
+        saleItem('Không lên mái cao một mình nếu không có điểm neo hoặc người hỗ trợ', 'Do not climb a high roof alone without an anchor point or a second person', true),
+        saleItem('Ghi tên, số điện thoại, địa chỉ vào phiếu', 'Record the name, phone number and address on the form', true),
+        saleItem('Ghi loại khách / loại công trình và mục đích lắp đặt', 'Record the customer type, building type and installation purpose', true),
+        saleItem('Hỏi nhu cầu pin lưu trữ', 'Ask about battery storage. ANDUOR does not supply batteries; record the wish and any battery already on site', true),
+        saleItem('Hỏi phụ tải chính (điều hòa, bếp, bơm, sản xuất...)', 'Ask about the main loads (air conditioning, cooking, pumps, production)', false),
+        saleItem('Đo dài × rộng từng mặt mái khả dụng', 'Measure length × width of each usable roof face', true),
+        saleItem('Ghi loại mái, tình trạng, chống thấm', 'Record roof type, condition and waterproofing', true),
+        saleItem('Đo hướng bằng la bàn Bắc thực và đo độ dốc', 'Measure direction with a true-north compass and measure the slope', true),
+        saleItem('Ghi vật cản trên mái (bồn, cục nóng, ống, quạt, anten, lỗ xuyên)', 'Record roof obstacles (tanks, outdoor units, pipes, fans, antennas, penetrations)', true),
+        saleItem('Đánh giá bóng che: nhà lân cận, cây, bồn; buổi sáng và chiều', 'Assess shading from nearby buildings, trees and tanks, morning and afternoon', true),
+        saleItem('Ghi lối tiếp cận, lan can, điểm neo an toàn', 'Record access, parapet and safety anchor points', false),
+        saleItem('Nếu nghi ngờ chịu lực mái: ghi nhận, không tự kết luận kết cấu, chuyển kỹ sư', 'If roof strength is in doubt: record it, do not conclude the structure, refer to an engineer', true),
+        saleItem('Chụp và ghi công tơ EVN (1 pha / 3 pha, loại)', 'Photograph and record the utility meter (single-phase / three-phase, type)', true),
+        saleItem('Ghi aptomat tổng: loại, số cực, dòng định mức (A)', 'Record the main breaker: type, poles and rated current (A)', true),
+        saleItem('Kiểm tra tủ điện (chỗ trống, tình trạng) và điểm đấu nối lưới', 'Check the distribution board (space, condition) and the grid connection point', true),
+        saleItem('Kiểm tra tiếp địa và chống sét (có / không, tình trạng)', 'Check earthing and lightning protection (present or not, condition)', false),
+        saleItem('Chốt vị trí đặt inverter (thoáng, khô, gần tủ, có mạng)', 'Agree the inverter location (ventilated, dry, near the board, with a network)', true),
+        saleItem('Ước tuyến và chiều dài cáp DC (mái → inverter) và AC (inverter → tủ)', 'Estimate the DC route and length (roof to inverter) and AC (inverter to board)', true),
+        saleItem('Kiểm tra Wi-Fi / internet tại vị trí inverter', 'Check Wi-Fi / internet at the inverter location', true),
+        saleItem('Ghi hệ thống điện mặt trời hiện hữu nếu đã có', 'Record an existing solar system if the site already has one', true),
+        saleItem('Ảnh toàn cảnh mái', 'Full roof photograph', true),
+        saleItem('Ảnh bề mặt mái', 'Roof surface photograph', true),
+        saleItem('Ảnh tủ điện', 'Electrical panel photograph', true),
+        saleItem('Ảnh công tơ điện', 'Electricity meter photograph', true),
+        saleItem('Ảnh vị trí inverter đề xuất', 'Proposed inverter location photograph', true),
+        saleItem('Ảnh tuyến đi cáp', 'Cable route photograph', true),
+        saleItem('Ảnh xung quanh / bóng che', 'Surroundings / shading photograph', true),
+        saleItem('Ảnh tiếp địa (nếu có)', 'Earthing photograph, if present', false),
+        saleItem('Ảnh hóa đơn điện, hoặc hẹn nhận đủ 12 tháng sau', 'Photograph an electricity bill, or agree to receive the full 12 months later', true),
+        saleItem('Ảnh la bàn / hướng mái', 'Compass / roof direction photograph', false)
+      ]
+    },
+    {
+      vi: '3. KẾT THÚC BUỔI KHẢO SÁT',
+      en: '3. END OF THE VISIT',
+      items: [
+        saleItem('Điền đủ phiếu và đánh dấu checklist trên điện thoại', 'Complete the form and tick the checklist on the phone', true),
+        saleItem('Chữ ký người khảo sát', 'Inspector signature', true),
+        saleItem('Chữ ký khách; giải thích việc tiếp theo', 'Customer signature; explain the next step', true),
+        saleItem('Thống nhất bước tiếp: hóa đơn còn thiếu, ngày gửi phác thảo hoặc báo giá', 'Agree the next step: missing bills, and the date for a draft or quotation', true),
+        saleItem('Bấm Lưu, rồi Gửi về ANDUOR khi có mạng', 'Tap Save, then Submit to ANDUOR when online', true),
+        saleItem('Kiểm tra không để lại dụng cụ; cảm ơn khách', 'Check that no tools are left behind; thank the customer', false)
+      ]
+    }
+  ];
+  const salesCount = salesGroups.reduce((sum, group) => sum + group.items.length, 0);
+  if (salesCount !== 46) throw new Error('sales checklist ' + salesCount);
 
   const MESSAGES = {
     unauthorized: 'Sai mã đội. Kiểm tra lại mã rồi bấm Thử gửi lại.\nWrong team code. Check the code, then tap Retry queued.',
@@ -50,7 +124,8 @@
     short: 'Mã đội cần ít nhất 10 ký tự.\nThe team code must be at least 10 characters.',
     savedCode: 'Đã lưu mã đội trên điện thoại này.\nTeam code saved on this phone.',
     hasCode: 'Đã có mã đội trên máy này.\nA team code is saved on this phone.',
-    file: 'Hãy mở https://anduor.cloud thay vì tệp HTML trên máy.\nOpen https://anduor.cloud instead of a local HTML file.'
+    file: 'Hãy mở https://anduor.cloud thay vì tệp HTML trên máy.\nOpen https://anduor.cloud instead of a local HTML file.',
+    other: 'Khi chọn Khác / Other, hãy nhập nội dung. Ô trống không được gửi.\nWhen you choose Other, type the value. An empty Other field cannot be submitted.'
   };
 
   const DB_NAME = 'anduor-survey';
@@ -61,6 +136,8 @@
   const sigApi = {};
   let photos = [];
   let currentId = null;
+  let menuVersion = 'cto';
+  const checkMemory = { cto: {}, sales: {} };
   let submitting = false;
   let flushChain = Promise.resolve();
 
@@ -71,32 +148,79 @@
     return span;
   }
 
+  function versionMeta(version) {
+    if (version === 'sales') return { id: 'sales', vi: 'Khảo sát Sales (bản mới)', en: 'Sales survey, new version' };
+    return { id: 'cto', vi: 'Kỹ thuật (bản CTO)', en: 'Technical, CTO version' };
+  }
+
+  function groupsFor(version) {
+    if (version === 'sales') return salesGroups;
+    return groupsVI.map((group, index) => ({
+      vi: group[0],
+      en: groupsEN[index][0],
+      items: group[1].map((label, itemIndex) => ({
+        vi: label,
+        en: groupsEN[index][1][itemIndex],
+        required: null
+      }))
+    }));
+  }
+
   function buildChecklist() {
     const checklist = $('checklist');
-    groupsVI.forEach((group, groupIndex) => {
-      const english = groupsEN[groupIndex];
+    checklist.replaceChildren();
+    const saved = checkMemory[menuVersion] || {};
+    groupsFor(menuVersion).forEach((group, groupIndex) => {
       const details = document.createElement('details');
       details.open = groupIndex < 2;
       const summary = document.createElement('summary');
-      summary.append(document.createTextNode(group[0]), enSpan(english[0].replace(/^\d+\.\s*/, '')));
+      summary.append(document.createTextNode(group.vi), enSpan(group.en.replace(/^\d+\.\s*/, '')));
       details.appendChild(summary);
       const box = document.createElement('div');
       box.className = 'items';
-      group[1].forEach((label, itemIndex) => {
+      group.items.forEach((item, itemIndex) => {
         const row = document.createElement('label');
         row.className = 'check';
         const input = document.createElement('input');
         input.type = 'checkbox';
         input.dataset.check = groupIndex + '-' + itemIndex;
-        input.addEventListener('change', progress);
+        input.checked = !!saved[input.dataset.check];
+        input.addEventListener('change', () => {
+          checkMemory[menuVersion] = readChecks();
+          progress();
+        });
         const text = document.createElement('span');
-        text.append(document.createTextNode(label), enSpan(english[1][itemIndex]));
+        text.append(document.createTextNode(item.vi), enSpan(item.en));
+        if (item.required === true || item.required === false) {
+          const badge = document.createElement('span');
+          badge.className = 'badge ' + (item.required ? 'req' : 'opt');
+          badge.append(document.createTextNode(item.required ? 'Bắt buộc' : 'Nên có'), enSpan(item.required ? 'Required' : 'Recommended'));
+          text.appendChild(badge);
+        }
         row.append(input, text);
         box.appendChild(row);
       });
       details.appendChild(box);
       checklist.appendChild(details);
     });
+    const title = $('checklistTitle');
+    if (title) {
+      const meta = versionMeta(menuVersion);
+      title.replaceChildren(document.createTextNode(menuVersion === 'sales' ? 'Checklist khảo sát sales' : 'Checklist kỹ thuật'), enSpan(menuVersion === 'sales' ? 'Sales survey checklist' : 'Technical checklist'));
+      const printVersion = $('printVersion');
+      if (printVersion) printVersion.textContent = meta.vi + ' / ' + meta.en;
+    }
+    document.querySelectorAll('.menu-tab').forEach((button) => {
+      button.setAttribute('aria-selected', button.dataset.menu === menuVersion ? 'true' : 'false');
+    });
+  }
+
+  function showMenu(version) {
+    if (version !== 'cto' && version !== 'sales') version = 'cto';
+    checkMemory[menuVersion] = readChecks();
+    menuVersion = version;
+    buildChecklist();
+    progress();
   }
 
   function progress() {
@@ -426,9 +550,66 @@
   function readFields() {
     const fields = {};
     document.querySelectorAll('[data-field]').forEach((el) => {
-      fields[el.dataset.field] = el.value;
+      if (el.tagName === 'SELECT' && el.value === '__other__') {
+        const other = el.closest('.field').querySelector('.other-input');
+        fields[el.dataset.field] = other ? other.value.trim() : '';
+      } else {
+        fields[el.dataset.field] = el.value;
+      }
     });
     return fields;
+  }
+
+  function otherMissing() {
+    return Array.from(document.querySelectorAll('select[data-field]')).filter((el) => {
+      if (el.value !== '__other__') return false;
+      const other = el.closest('.field').querySelector('.other-input');
+      return !other || !other.value.trim();
+    });
+  }
+
+  function setSelectValue(select, value) {
+    const known = Array.from(select.options).some((option) => option.value === value);
+    const wrap = select.closest('.field');
+    const other = wrap ? wrap.querySelector('.other-input') : null;
+    if (value && !known) {
+      select.value = '__other__';
+      if (other) other.value = value;
+      if (wrap) wrap.classList.add('is-other');
+    } else {
+      select.value = value || '';
+      if (other) other.value = '';
+      if (wrap) wrap.classList.remove('is-other');
+    }
+  }
+
+  function applyFields(fields) {
+    document.querySelectorAll('[data-field]').forEach((el) => {
+      const value = (fields && fields[el.dataset.field]) || '';
+      if (el.tagName === 'SELECT') setSelectValue(el, value);
+      else el.value = value;
+    });
+  }
+
+  function resetFields() {
+    document.querySelectorAll('[data-field]').forEach((el) => { el.value = ''; });
+    document.querySelectorAll('.other-input').forEach((el) => { el.value = ''; });
+    document.querySelectorAll('.field.is-other').forEach((el) => el.classList.remove('is-other'));
+  }
+
+  function wireOtherSelects() {
+    document.querySelectorAll('select').forEach((select) => {
+      const wrap = select.closest('.field');
+      if (!wrap || !wrap.querySelector('.other-input')) return;
+      select.addEventListener('change', () => {
+        const on = select.value === '__other__';
+        wrap.classList.toggle('is-other', on);
+        if (on) {
+          const input = wrap.querySelector('.other-input');
+          if (input) input.focus();
+        }
+      });
+    });
   }
 
   function readChecks() {
@@ -439,17 +620,20 @@
     return checks;
   }
 
-  function checkedItemsFrom(checks) {
+  function checkedItemsFrom(checks, version) {
     const items = [];
-    groupsVI.forEach((group, groupIndex) => {
-      group[1].forEach((label, itemIndex) => {
+    groupsFor(version).forEach((group, groupIndex) => {
+      group.items.forEach((item, itemIndex) => {
         if (!checks[groupIndex + '-' + itemIndex]) return;
-        items.push({
-          groupVi: group[0],
-          groupEn: groupsEN[groupIndex][0],
-          itemVi: label,
-          itemEn: groupsEN[groupIndex][1][itemIndex]
-        });
+        const row = {
+          groupVi: group.vi,
+          groupEn: group.en,
+          itemVi: item.vi,
+          itemEn: item.en
+        };
+        if (item.required === true) row.level = 'Bắt buộc / Required';
+        if (item.required === false) row.level = 'Nên có / Recommended';
+        items.push(row);
       });
     });
     return items;
@@ -460,11 +644,15 @@
     const checks = readChecks();
     const total = document.querySelectorAll('[data-check]').length;
     const checked = Object.keys(checks).filter((key) => checks[key]).length;
+    const meta = versionMeta(menuVersion);
     return {
       id: currentId || ('AND-' + Date.now()),
       updated: new Date().toISOString(),
+      version: meta.id,
+      versionLabel: meta.vi + ' / ' + meta.en,
       fields: fields,
       checks: checks,
+      checkedItems: checkedItemsFrom(checks, menuVersion),
       photos: photos.map((photo) => ({ category: photo.category, data: photo.data })),
       signatures: {
         inspector: sigApi.sigInspector.export(),
@@ -482,8 +670,11 @@
     return {
       id: record.id,
       updated: record.updated,
+      version: record.version === 'sales' ? 'sales' : 'cto',
+      versionLabel: record.versionLabel || versionMeta(record.version === 'sales' ? 'sales' : 'cto').vi + ' / ' + versionMeta(record.version === 'sales' ? 'sales' : 'cto').en,
       fields: record.fields || {},
       checks: record.checks || {},
+      checkedItems: Array.isArray(record.checkedItems) ? record.checkedItems : checkedItemsFrom(record.checks || {}, record.version === 'sales' ? 'sales' : 'cto'),
       photos: (record.photos || []).map((photo) => ({ category: photo.category, data: photo.data })),
       signatures: {
         inspector: record.signatures && record.signatures.inspector || null,
@@ -516,7 +707,8 @@
       meta.className = 'small';
       const when = record.updated ? new Date(record.updated).toLocaleString('vi-VN') : '';
       const sent = record.lastSubmit && record.lastSubmit.ok ? ' · Đã gửi / Sent' : '';
-      meta.textContent = ((record.fields && record.fields['Visit date']) || 'Chưa có ngày · No date') + ' · ' + when + sent;
+      const versionName = record.version === 'sales' ? 'Sales' : 'CTO';
+      meta.textContent = versionName + ' · ' + ((record.fields && record.fields['Visit date']) || 'Chưa có ngày · No date') + ' · ' + when + sent;
       const open = document.createElement('button');
       open.type = 'button';
       open.className = 'btn light';
@@ -550,12 +742,10 @@
     const record = await getInspection(id);
     if (!record) return;
     currentId = id;
-    document.querySelectorAll('[data-field]').forEach((el) => {
-      el.value = (record.fields && record.fields[el.dataset.field]) || '';
-    });
-    document.querySelectorAll('[data-check]').forEach((el) => {
-      el.checked = !!(record.checks && record.checks[el.dataset.check]);
-    });
+    menuVersion = record.version === 'sales' ? 'sales' : 'cto';
+    checkMemory[menuVersion] = record.checks || {};
+    buildChecklist();
+    applyFields(record.fields);
     photos.splice(0, photos.length);
     (record.photos || []).forEach((photo) => photos.push({ category: photo.category, data: photo.data }));
     renderPhotos();
@@ -588,8 +778,10 @@
   async function newInspection() {
     if (!confirm('Tạo phiếu khảo sát mới? Hãy lưu phiếu hiện tại trước nếu cần.\nStart a new inspection? Save the current one first if needed.')) return;
     currentId = null;
-    document.querySelectorAll('[data-field]').forEach((el) => { el.value = ''; });
-    document.querySelectorAll('[data-check]').forEach((el) => { el.checked = false; });
+    checkMemory.cto = {};
+    checkMemory.sales = {};
+    resetFields();
+    buildChecklist();
     photos.splice(0, photos.length);
     renderPhotos();
     sigApi.sigInspector.clear();
@@ -705,6 +897,8 @@
       ? record.progress.total
       : document.querySelectorAll('[data-check]').length;
     const checked = Object.keys(checks).filter((key) => checks[key]).length;
+    const version = record.version === 'sales' ? 'sales' : 'cto';
+    const checkedItems = Array.isArray(record.checkedItems) ? record.checkedItems : checkedItemsFrom(checks, version);
     return {
       accessCode: accessCode,
       submissionId: submissionId,
@@ -713,9 +907,11 @@
       record: {
         id: record.id,
         updated: record.updated || new Date().toISOString(),
+        version: version,
+        versionLabel: record.versionLabel || (versionMeta(version).vi + ' / ' + versionMeta(version).en),
         fields: record.fields || {},
         checks: checks,
-        checkedItems: checkedItemsFrom(checks),
+        checkedItems: checkedItems,
         progress: {
           checked: checked,
           total: total,
@@ -910,6 +1106,13 @@
     submitting = true;
     $('btnSubmit').disabled = true;
     try {
+      const missing = otherMissing();
+      if (missing.length) {
+        setStatus('bad', MESSAGES.other);
+        const input = missing[0].closest('.field').querySelector('.other-input');
+        if (input) input.focus();
+        return;
+      }
       const record = await saveInspection({ quiet: true });
       const resolved = resolveCode();
       if (resolved.error) {
@@ -969,7 +1172,15 @@
         try {
           const data = await compressFile(file);
           if (!data || data.indexOf('data:image/jpeg') !== 0) throw new Error('image');
-          photos.push({ category: $('photoCategory').value, data: data });
+          let category = $('photoCategory').value;
+          if (category === '__other__') {
+            category = ($('photoOther').value || '').trim();
+            if (!category) {
+              alert('Khi chọn Khác / Other cho loại ảnh, hãy nhập tên loại.\nWhen the photo category is Other, type the category name.');
+              break;
+            }
+          }
+          photos.push({ category: category, data: data });
         } catch (error) {
           alert('Không đọc được ảnh này. Hãy chọn ảnh JPEG hoặc PNG.\nThis image could not be read. Choose a JPEG or PNG photo.');
         }
@@ -984,6 +1195,9 @@
     $('btnRetry').addEventListener('click', () => flushOutbox({ manual: true }));
     $('btnSaveCode').addEventListener('click', saveCode);
     $('btnToggleCode').addEventListener('click', toggleCode);
+    $('tabCto').addEventListener('click', () => showMenu('cto'));
+    $('tabSales').addEventListener('click', () => showMenu('sales'));
+    wireOtherSelects();
     $('btnClearInspector').addEventListener('click', () => sigApi.sigInspector.clear());
     $('btnClearCustomer').addEventListener('click', () => sigApi.sigCustomer.clear());
     window.addEventListener('online', () => flushOutbox({ manual: false }));
